@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
-type StockSymbol = 'AAPL' | 'NVDA'
+const stockSymbols = ['AAPL', 'NVDA', 'INTC', 'MSFT'] as const
+type StockSymbol = (typeof stockSymbols)[number]
 
 type StockQuote = {
   currentPrice: number
@@ -112,14 +113,13 @@ function App() {
   useEffect(() => {
     const controller = new AbortController()
 
-    Promise.all([
-      fetchStockQuote('AAPL', controller.signal),
-      fetchStockQuote('NVDA', controller.signal),
-    ])
-      .then(([apple, nvidia]) => {
+    Promise.all(
+      stockSymbols.map((symbol) => fetchStockQuote(symbol, controller.signal)),
+    )
+      .then(([apple, nvidia, intel, microsoft]) => {
         setMarketState({
           status: 'success',
-          quotes: { AAPL: apple, NVDA: nvidia },
+          quotes: { AAPL: apple, NVDA: nvidia, INTC: intel, MSFT: microsoft },
         })
       })
       .catch((error: unknown) => {
@@ -236,7 +236,7 @@ function App() {
               </p>
             )}
             {marketState.status === 'success' &&
-              (['AAPL', 'NVDA'] as const).map((symbol) => {
+              stockSymbols.map((symbol) => {
                 const quote = marketState.quotes[symbol]
                 const isPositive = quote.change >= 0
 

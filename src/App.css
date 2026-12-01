@@ -646,9 +646,20 @@ main {
     height: 290px;
   }
 
+  .market-board {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .market-quotes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
   .stock-quote {
     min-width: 0;
-    flex: 1;
     padding: 13px;
   }
 }

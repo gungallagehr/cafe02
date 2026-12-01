@@ -44,7 +44,7 @@ function stockQuoteProxy(apiKey: string): Plugin {
     }
 
     const symbol = requestUrl.searchParams.get('symbol')
-    if (symbol !== 'AAPL' && symbol !== 'NVDA') {
+    if (!symbol || !['AAPL', 'NVDA', 'INTC', 'MSFT'].includes(symbol)) {
       sendJson(response, 400, { error: '지원하지 않는 종목입니다.' })
       return
     }
