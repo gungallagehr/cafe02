@@ -54,6 +54,15 @@ async function fetchStockQuote(
   signal: AbortSignal,
 ): Promise<StockQuote> {
   const response = await fetch(`/api/stock-quote?symbol=${symbol}`, { signal })
+  const contentType = response.headers.get('content-type') ?? ''
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      response.ok
+        ? '주가 API가 JSON이 아닌 응답을 반환했습니다.'
+        : `주가 API에 연결할 수 없습니다. (HTTP ${response.status})`,
+    )
+  }
+
   const result: unknown = await response.json()
 
   if (!response.ok) {
