@@ -1,8 +1,21 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
-const stockSymbols = ['AAPL', 'NVDA', 'INTC', 'MSFT'] as const
+const stockSymbols = ['AAPL', 'NVDA', 'INTC', 'MSFT', 'TSLA'] as const
 type StockSymbol = (typeof stockSymbols)[number]
+
+type MarketListing =
+  | { kind: 'stock'; symbol: StockSymbol; company: string }
+  | { kind: 'private'; company: string }
+
+const marketListings: MarketListing[] = [
+  { kind: 'stock', symbol: 'AAPL', company: 'Apple' },
+  { kind: 'stock', symbol: 'NVDA', company: 'NVIDIA' },
+  { kind: 'stock', symbol: 'INTC', company: 'Intel' },
+  { kind: 'stock', symbol: 'MSFT', company: 'Microsoft' },
+  { kind: 'stock', symbol: 'TSLA', company: 'Tesla' },
+  { kind: 'private', company: '앤트로픽' },
+]
 
 type StockQuote = {
   currentPrice: number
@@ -113,13 +126,23 @@ function App() {
   useEffect(() => {
     const controller = new AbortController()
 
-    Promise.all(
-      stockSymbols.map((symbol) => fetchStockQuote(symbol, controller.signal)),
-    )
-      .then(([apple, nvidia, intel, microsoft]) => {
+    Promise.all([
+      fetchStockQuote('AAPL', controller.signal),
+      fetchStockQuote('NVDA', controller.signal),
+      fetchStockQuote('INTC', controller.signal),
+      fetchStockQuote('MSFT', controller.signal),
+      fetchStockQuote('TSLA', controller.signal),
+    ])
+      .then(([apple, nvidia, intel, microsoft, tesla]) => {
         setMarketState({
           status: 'success',
-          quotes: { AAPL: apple, NVDA: nvidia, INTC: intel, MSFT: microsoft },
+          quotes: {
+            AAPL: apple,
+            NVDA: nvidia,
+            INTC: intel,
+            MSFT: microsoft,
+            TSLA: tesla,
+          },
         })
       })
       .catch((error: unknown) => {
@@ -224,7 +247,7 @@ function App() {
           <div className="market-intro">
             <p className="market-kicker">MARKET WATCH · NASDAQ</p>
             <h3 id="market-title">오늘의 주가</h3>
-            <p>미국 시장 시세 · USD</p>
+            <p>미국 시장 시세 · USD · Anthropic 비상장</p>
           </div>
           <div className="market-quotes" aria-live="polite">
             {marketState.status === 'loading' && (
@@ -236,12 +259,29 @@ function App() {
               </p>
             )}
             {marketState.status === 'success' &&
-              stockSymbols.map((symbol) => {
+              marketListings.map((listing) => {
+                if (listing.kind === 'private') {
+                  return (
+                    <article
+                      className="stock-quote private-quote"
+                      key={listing.company}
+                      aria-label={`${listing.company}: 비상장사, 공개 주가 없음`}
+                    >
+                      <span className="stock-company">{listing.company}</span>
+                      <span className="stock-symbol">PRIVATE COMPANY</span>
+                      <strong>비상장</strong>
+                      <span className="private-note">공개 주가 없음</span>
+                    </article>
+                  )
+                }
+
+                const { symbol, company } = listing
                 const quote = marketState.quotes[symbol]
                 const isPositive = quote.change >= 0
 
                 return (
-                  <article className="stock-quote" key={symbol}>
+                  <article className="stock-quote" key={symbol} aria-label={`${company} 주가`}>
+                    <span className="stock-company">{company}</span>
                     <span className="stock-symbol">{symbol}</span>
                     <strong>{formatUsd(quote.currentPrice)}</strong>
                     <span className={isPositive ? 'stock-change is-positive' : 'stock-change is-negative'}>
