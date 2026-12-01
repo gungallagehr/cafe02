@@ -1,0 +1,44 @@
+:root {
+  --wine: #3b101d;
+  --wine-deep: #2c0a15;
+  --gold: #d3b06f;
+  --muted-gold: #a88a5b;
+  --cream: #f0e5d1;
+  --cream-muted: #c6b8a5;
+  --serif: 'Bodoni 72', 'Didot', 'Times New Roman', serif;
+  --sans: 'Helvetica Neue', Arial, sans-serif;
+
+  font-family: 'Noto Serif KR', 'Nanum Myeongjo', 'Batang', Georgia, serif;
+  color: var(--cream);
+  background: var(--wine);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  scroll-behavior: smooth;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% 7%, rgba(114, 37, 50, 0.3), transparent 34rem),
+    var(--wine);
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  color: var(--wine-deep);
+  background: var(--gold);
+}
